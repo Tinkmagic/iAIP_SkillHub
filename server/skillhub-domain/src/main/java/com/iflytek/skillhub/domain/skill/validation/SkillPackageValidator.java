@@ -61,6 +61,11 @@ public class SkillPackageValidator {
                 continue;
             }
 
+            // Silently skip OS-generated artifacts (.DS_Store, __MACOSX, etc.)
+            if (SkillPackagePolicy.isIgnoredArtifact(normalizedPath)) {
+                continue;
+            }
+
             if (!normalizedPaths.add(normalizedPath)) {
                 errors.add("Duplicate package entry path: " + normalizedPath);
             }

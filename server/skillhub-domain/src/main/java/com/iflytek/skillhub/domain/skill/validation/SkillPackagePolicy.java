@@ -69,6 +69,27 @@ public final class SkillPackagePolicy {
         return ALLOWED_EXTENSIONS.stream().anyMatch(path::endsWith);
     }
 
+    /**
+     * Returns true for OS-generated artifacts that should be silently skipped
+     * (macOS .DS_Store, __MACOSX resource forks, Windows Thumbs.db, etc.).
+     */
+    public static boolean isIgnoredArtifact(String normalizedPath) {
+        String lower = normalizedPath.toLowerCase();
+        if (lower.endsWith("/.ds_store") || lower.equals(".ds_store")) {
+            return true;
+        }
+        if (lower.startsWith("__macosx/") || lower.startsWith("__macosx\\")) {
+            return true;
+        }
+        if (lower.contains("/._") || lower.startsWith("._")) {
+            return true;
+        }
+        if (lower.endsWith("/thumbs.db") || lower.equals("thumbs.db")) {
+            return true;
+        }
+        return false;
+    }
+
     public static String validateContentMatchesExtension(String path, byte[] content) {
         String lowerPath = path.toLowerCase();
         if (lowerPath.endsWith(".png")) {
