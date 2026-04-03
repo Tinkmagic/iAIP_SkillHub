@@ -23,5 +23,7 @@ public interface SkillRepository {
     Page<Skill> findByOwnerId(String ownerId, Pageable pageable);
     void incrementDownloadCount(Long skillId);
     List<Skill> findBySlug(String slug);
+    long count();
+    long sumAllDownloadCounts();
     List<Skill> findByNamespaceSlugAndSlug(String namespaceSlug, String slug);
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { UploadZone } from '@/features/publish/upload-zone'
+import { CreateNamespaceDialog } from '@/features/namespace/create-namespace-dialog'
 import { Button } from '@/shared/ui/button'
 import {
   Select,
@@ -99,7 +100,9 @@ export function PublishPage() {
           t('publish.pendingReviewDescription', { skill: skillLabel })
         )
       }
-      navigate({ to: '/dashboard/skills' })
+      setSelectedFile(null)
+      // Delay navigation so the user can read the toast
+      setTimeout(() => navigate({ to: '/dashboard/skills' }), 1500)
     } catch (error) {
       if (error instanceof ApiError && error.status === 408) {
         toast.error(t('publish.timeoutTitle'), t('publish.timeoutDescription'))
@@ -156,24 +159,31 @@ export function PublishPage() {
           {isLoadingNamespaces ? (
             <div className="h-11 animate-shimmer rounded-lg" />
           ) : (
-            <Select
-              value={normalizeSelectValue(namespaceSlug) ?? EMPTY_NAMESPACE_VALUE}
-              onValueChange={(value) => {
-                setNamespaceSlug(value === EMPTY_NAMESPACE_VALUE ? '' : value)
-              }}
-            >
-              <SelectTrigger id="namespace">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={EMPTY_NAMESPACE_VALUE}>{t('publish.selectNamespace')}</SelectItem>
-                {namespaces?.map((ns) => (
-                  <SelectItem key={ns.id} value={ns.slug}>
-                    {ns.displayName} (@{ns.slug})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex gap-2">
+              <Select
+                value={normalizeSelectValue(namespaceSlug) ?? EMPTY_NAMESPACE_VALUE}
+                onValueChange={(value) => {
+                  setNamespaceSlug(value === EMPTY_NAMESPACE_VALUE ? '' : value)
+                }}
+              >
+                <SelectTrigger id="namespace" className="flex-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={EMPTY_NAMESPACE_VALUE}>{t('publish.selectNamespace')}</SelectItem>
+                  {namespaces?.map((ns) => (
+                    <SelectItem key={ns.id} value={ns.slug}>
+                      {ns.displayName} (@{ns.slug})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <CreateNamespaceDialog>
+                <Button variant="outline" size="sm" type="button">
+                  {t('publish.createNamespace', { defaultValue: '创建空间' })}
+                </Button>
+              </CreateNamespaceDialog>
+            </div>
           )}
         </div>
 
