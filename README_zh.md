@@ -19,7 +19,10 @@
 
 SkillHub 是一个自托管平台，为团队提供私有的、受治理的智能体技能共享空间。发布技能包，推送到命名空间，让其他人通过搜索发现或通过 CLI 安装。专为防火墙后的本地部署而构建，提供与公共注册中心相同的精致体验。
 
-📖 **[完整文档 →](https://zread.ai/iflytek/skillhub)**
+## 文档
+
+- 📖 **[用户指南](https://iflytek.github.io/skillhub/)** — 技能发布、搜索、CLI 使用等用户操作指南
+- 🛠️ **[开发者文档](https://zread.ai/iflytek/skillhub)** — 架构设计、API 参考、本地开发、部署运维等技术文档
 
 ## 核心特性
 
@@ -37,21 +40,30 @@ SkillHub 是一个自托管平台，为团队提供私有的、受治理的智�
 
 ## 快速开始
 
-使用以下命令之一启动完整的本地环境：
+使用以下命令启动完整的本地环境：
 
-官方镜像：
 ```bash
 rm -rf /tmp/skillhub-runtime
-curl -fsSL https://raw.githubusercontent.com/iflytek/skillhub/main/scripts/runtime.sh | sh -s -- up
+curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up
 ```
 
-默认命令会拉取 `latest` 稳定版镜像；如果你想跟随 `main`
-的最新构建，请显式传 `--version edge`。
+默认命令会拉取 `latest` 稳定版镜像；如果你想跟随 `main` 的最新构建，请显式传 `--version edge`。
 
-阿里云镜像快捷方式：
+**配置公网访问地址（生产环境推荐）：**
+
 ```bash
-rm -rf /tmp/skillhub-aliyun
-curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up --home /tmp/skillhub-aliyun --aliyun --version latest
+curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up --public-url https://skillhub.your-company.com
+```
+
+`--public-url` 参数用于设置 SkillHub 实例的公网访问地址。配置后：
+- CLI 安装命令会显示正确的注册中心地址
+- Agent 设置指引会显示正确的 skill.md URL
+- OAuth 回调和设备认证链接能正常工作
+
+**国内用户（阿里云镜像）：**
+
+```bash
+curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up --aliyun --public-url https://skillhub.your-company.com
 ```
 
 如果部署遇到问题，请清除现有的运行时目录并重试。
@@ -74,24 +86,20 @@ curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- u
 - `local-admin` — 超级管理员，用于审核和管理流程
 
 在本地开发中使用 `X-Mock-User-Id` 请求头切换用户。
-本地 bootstrap 管理员默认已在 `application-local.yml` 中开启，本地登录账号来自以下配置：
+本地 bootstrap 管理员默认已在 `application-local.yml` 中开启：
 
-- 用户名：`BOOTSTRAP_ADMIN_USERNAME`，默认是 `admin`
-- 密码：`BOOTSTRAP_ADMIN_PASSWORD`
-  - 本地应用默认回退值是 `ChangeMe!2026`
-- 本地源码启动如需关闭自动创建，请在启动后端前设置环境变量
-  `BOOTSTRAP_ADMIN_ENABLED=false`
-- 容器或发布环境则在 `.env.release` 或 Compose 环境变量中配置该值
-- 发布模板 `.env.release.example` 里的占位值仍然是 `replace-this-admin-password`
+- 用户名：`admin`
+- 密码：`ChangeMe!2026`
+- 如需关闭，请在启动后端前设置环境变量 `BOOTSTRAP_ADMIN_ENABLED=false`
+
+通过 `runtime.sh` 或 `compose.release.yml` 部署时，发布模板同样默认开启管理员，
+使用相同的默认账号密码（`admin` / `ChangeMe!2026`），零配置即可登录。
+**生产环境请务必修改密码**——`validate-release-config.sh` 会拒绝默认值
 
 ### 停止服务
 
 ```bash
-# 使用官方镜像
 /tmp/skillhub-runtime/runtime.sh down
-
-# 使用阿里云镜像
-/tmp/skillhub-aliyun/runtime.sh down
 ```
 
 ## 开发
@@ -159,12 +167,24 @@ skillhub/
 ### 使用 Docker Compose
 
 ```bash
-# 使用官方镜像
-curl -fsSL https://raw.githubusercontent.com/iflytek/skillhub/main/scripts/runtime.sh | sh -s -- up
+# 默认（GHCR 镜像）
+curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up --public-url https://skillhub.your-company.com
 
-# 使用阿里云镜像
-curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up --aliyun
+# 阿里云镜像（国内推荐）
+curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up --aliyun --public-url https://skillhub.your-company.com
 ```
+
+### 配置参数说明
+
+| 参数 | 说明 | 示例 |
+|------|------|------|
+| `--public-url <url>` | 公网访问地址（推荐配置） | `--public-url https://skill.example.com` |
+| `--version <tag>` | 指定镜像版本 | `--version v0.2.0` |
+| `--aliyun` | 使用阿里云镜像（国内推荐） | `--aliyun` |
+| `--home <dir>` | 指定运行时目录 | `--home /opt/skillhub` |
+| `--no-scanner` | 禁用安全扫描服务 | `--no-scanner` |
+
+> **重要**：生产环境请务必配置 `--public-url`，确保 CLI 安装命令和 Agent 设置指引显示正确的地址。
 
 ### 使用 Kubernetes
 
@@ -203,6 +223,23 @@ AUTH_SESSION_TIMEOUT=30m
 ```
 
 完整配置参考请查看 [`application.yml`](./server/skillhub-app/src/main/resources/application.yml)。
+
+### 上传白名单覆盖
+
+技能包上传校验默认使用
+[`SkillPackagePolicy.java`](./server/skillhub-domain/src/main/java/com/iflytek/skillhub/domain/skill/validation/SkillPackagePolicy.java)
+中的扩展名白名单。`SkillPublishProperties` 默认也会把这份列表作为
+`skillhub.publish.allowed-file-extensions` 的值。
+
+如果需要在运行时整体替换默认白名单，可以设置：
+
+```bash
+SKILLHUB_PUBLISH_ALLOWED_FILE_EXTENSIONS=.md,.json,.xsd,.xsl,.dtd,.docx,.xlsx,.pptx
+```
+
+Spring Boot 会把这个环境变量绑定到
+`skillhub.publish.allowed-file-extensions`。一旦设置，该配置会替换默认白名单，
+而不是在默认列表后追加。
 
 ## 架构
 
@@ -291,6 +328,8 @@ npx clawhub install my-namespace--my-skill
 # 发布技能
 npx clawhub publish ./my-skill
 ```
+
+> 💡 **提示**：上述命令不仅适用于 OpenClaw，通过指定安装目录（`--dir`），也可适用于其他的 CLI Coding Agent 或 Agent 助手。例如：`npx clawhub --dir ~/.claude/skills install my-skill`
 
 📖 **[完整 OpenClaw 集成指南 →](./docs/openclaw-integration.md)**
 

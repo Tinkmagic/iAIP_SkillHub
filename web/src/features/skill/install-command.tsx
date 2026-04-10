@@ -1,8 +1,8 @@
-import { useState, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Copy } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
-import { copyToClipboard } from '@/shared/lib/clipboard'
+import { useCopyToClipboard } from '@/shared/lib/clipboard'
 
 interface InstallCommandProps {
   namespace: string
@@ -19,9 +19,12 @@ export function getBaseUrl(): string {
     return ''
   }
   const runtimeConfig = window.__SKILLHUB_RUNTIME_CONFIG__
-  if (runtimeConfig?.appBaseUrl) {
-    return runtimeConfig.appBaseUrl
+  const configuredUrl = runtimeConfig?.appBaseUrl
+  // Use configured URL only if it's set and not localhost
+  if (configuredUrl && !configuredUrl.includes('localhost')) {
+    return configuredUrl
   }
+  // Fallback to current page origin
   return `${window.location.protocol}//${window.location.host}`
 }
 
@@ -32,7 +35,7 @@ export function buildInstallCommand(namespace: string, slug: string, baseUrl: st
 
 export function InstallCommand({ namespace, slug }: InstallCommandProps) {
   const { t } = useTranslation()
-  const [copied, setCopied] = useState(false)
+  const [copied, copy] = useCopyToClipboard()
 
   const baseUrl = useMemo(() => getBaseUrl(), [])
 
@@ -40,9 +43,7 @@ export function InstallCommand({ namespace, slug }: InstallCommandProps) {
 
   const handleCopy = async () => {
     try {
-      await copyToClipboard(command)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
+      await copy(command)
     } catch (err) {
       console.error('Failed to copy:', err)
     }

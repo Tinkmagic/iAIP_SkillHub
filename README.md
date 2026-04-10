@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./skillhub-logo.svg" alt="SkillHub Logo" width="120" height="120" />
   <h1>SkillHub</h1>
-  <p>An enterprise-grade, open-source agent skill registry — publish, discover, and manage reusable skill packages across your organization.</p>
+  <p>An enterprise-grade, open-source agent skill registry — publish, discover, and manage reusable skill packages across your organization. </p>
 </div>
 
 <div align="center">
@@ -30,7 +30,10 @@ it to a namespace, and let others find it through search or
 install it via CLI. Built for on-premise deployment behind your
 firewall, with the same polish you'd expect from a public registry.
 
-📖 **[Full Documentation →](https://zread.ai/iflytek/skillhub)**
+## Documentation
+
+- 📖 **[User Guide](https://iflytek.github.io/skillhub/)** — Skill publishing, search, CLI usage and other user guides
+- 🛠️ **[Developer Docs](https://zread.ai/iflytek/skillhub)** — Architecture, API reference, local development, deployment and operations
 
 ## Highlights
 
@@ -65,21 +68,30 @@ firewall, with the same polish you'd expect from a public registry.
 
 ## Quick Start
 
-Start the full local stack with one of the following commands:
+Start the full local stack with:
 
-Official images:
 ```bash
 rm -rf /tmp/skillhub-runtime
-curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime-github.sh | sh -s -- up
+curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up
 ```
 
-The default command pulls the `latest` stable release images. Use
-`--version edge` if you want the newest build from `main`.
+The default command pulls the `latest` stable release images. Use `--version edge` if you want the newest build from `main`.
 
-Aliyun mirror shortcut:
+**Configure public URL (recommended for production):**
+
 ```bash
-rm -rf /tmp/skillhub-aliyun
-curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up --home /tmp/skillhub-aliyun --aliyun --version latest
+curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up --public-url https://skillhub.your-company.com
+```
+
+The `--public-url` parameter sets the public access URL for your SkillHub instance. This ensures:
+- CLI install commands show the correct registry URL
+- Agent setup instructions display the correct skill.md URL
+- OAuth callbacks and device auth links work properly
+
+**For users in China (Aliyun mirror):**
+
+```bash
+curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up --aliyun --public-url https://skillhub.your-company.com
 ```
 
 If deployment runs into problems, clear the existing runtime home and retry.
@@ -110,15 +122,9 @@ Use them with the `X-Mock-User-Id` header in local development.
 
 The local bootstrap admin is enabled by default in `application-local.yml`:
 
-- username: `BOOTSTRAP_ADMIN_USERNAME` (`admin` by default)
-- password: `BOOTSTRAP_ADMIN_PASSWORD`
-  In local app-level fallback it is `ChangeMe!2026`.
-- For local source startup, set the environment variable
-  `BOOTSTRAP_ADMIN_ENABLED=false` before starting the backend.
-- For container or release environments, configure the same value in
-  `.env.release` or the Compose environment.
-- The shipped release template still uses `replace-this-admin-password` and
-  must be changed before first login.
+- username: `admin`
+- password: `ChangeMe!2026`
+- To disable it, set `BOOTSTRAP_ADMIN_ENABLED=false` before starting the backend.
 
 Stop everything with:
 
@@ -176,6 +182,30 @@ This is the supported path for anyone who wants a ready-to-use local
 environment without building the backend or frontend on their machine.
 Published images target both `linux/amd64` and `linux/arm64`.
 
+**Quick deployment with curl:**
+
+```bash
+# Default (GHCR images)
+curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up --public-url https://skillhub.your-company.com
+
+# Aliyun mirror (recommended for users in China)
+curl -fsSL https://imageless.oss-cn-beijing.aliyuncs.com/runtime.sh | sh -s -- up --aliyun --public-url https://skillhub.your-company.com
+```
+
+**Deployment parameters:**
+
+| Parameter | Description | Example |
+|-----------|-------------|---------|
+| `--public-url <url>` | Public access URL (recommended) | `--public-url https://skill.example.com` |
+| `--version <tag>` | Specific image tag | `--version v0.2.0` |
+| `--aliyun` | Use Aliyun mirror (China) | `--aliyun` |
+| `--home <dir>` | Runtime directory | `--home /opt/skillhub` |
+| `--no-scanner` | Disable security scanner | `--no-scanner` |
+
+> **Important**: Configure `--public-url` for production deployments to ensure CLI install commands and Agent setup instructions display the correct URLs.
+
+**Manual deployment:**
+
 1. Copy the runtime environment template.
 2. Pick an image tag.
 3. Start the stack with Docker Compose.
@@ -211,24 +241,41 @@ The runtime stack uses its own Compose project name, so it does not
 collide with containers from `make dev-all`.
 
 The production Compose stack now defaults to the `docker` profile only.
-It does not enable local mock auth. Bootstrap admin is disabled by default;
-if you turn it on explicitly, the backend seeds a local admin account from
-environment variables for the first login:
+It does not enable local mock auth. The release template (`.env.release.example`)
+enables the bootstrap admin by default, so zero-config quickstart via
+`runtime.sh` works out of the box:
 
-- username: `BOOTSTRAP_ADMIN_USERNAME`
-- password: `BOOTSTRAP_ADMIN_PASSWORD`
+- username: `admin`
+- password: `ChangeMe!2026`
 
 Recommended production baseline:
 
 - set `SKILLHUB_PUBLIC_BASE_URL` to the final HTTPS entrypoint
 - keep PostgreSQL / Redis bound to `127.0.0.1`
 - use external S3 / OSS via `SKILLHUB_STORAGE_S3_*`
-- keep `BOOTSTRAP_ADMIN_ENABLED=false` unless you intentionally need bootstrap login
+- change `BOOTSTRAP_ADMIN_PASSWORD` to a strong password (`validate-release-config.sh` rejects the default `ChangeMe!2026`)
 - rotate or disable the bootstrap admin after initial setup
 - run `make validate-release-config` before `docker compose up -d`
 
 If the GHCR package remains private, run `docker login ghcr.io` before
 `docker compose up -d`.
+
+### Upload Allowlist Override
+
+Skill package upload validation uses the default extension allowlist from
+[`SkillPackagePolicy.java`](./server/skillhub-domain/src/main/java/com/iflytek/skillhub/domain/skill/validation/SkillPackagePolicy.java).
+`SkillPublishProperties` uses that same list by default for
+`skillhub.publish.allowed-file-extensions`.
+
+If you need to replace the default allowlist at runtime, set:
+
+```bash
+SKILLHUB_PUBLISH_ALLOWED_FILE_EXTENSIONS=.md,.json,.xsd,.xsl,.dtd,.docx,.xlsx,.pptx
+```
+
+Spring Boot binds this environment variable to
+`skillhub.publish.allowed-file-extensions`. When set, it replaces the default
+allowlist instead of appending to it.
 
 ### Monitoring
 
@@ -346,6 +393,8 @@ npx clawhub install my-namespace--my-skill
 # Publish a skill
 npx clawhub publish ./my-skill
 ```
+
+> 💡 **Tip**: The above commands are not only applicable to OpenClaw, but also to other CLI Coding Agents or Agent assistants by specifying the installation directory (`--dir`). For example: `npx clawhub --dir ~/.claude/skills install my-skill`
 
 📖 **[Complete OpenClaw Integration Guide →](./docs/openclaw-integration.md)**
 

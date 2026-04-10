@@ -46,9 +46,6 @@ public interface SkillJpaRepository extends JpaRepository<Skill, Long>, SkillRep
 
     List<Skill> findBySlug(String slug);
 
-    @Query("SELECT COALESCE(SUM(s.downloadCount), 0) FROM Skill s")
-    long sumAllDownloadCounts();
-
     @Query("SELECT s FROM Skill s JOIN Namespace n ON s.namespaceId = n.id WHERE n.slug = :namespaceSlug AND s.slug = :slug")
     List<Skill> findByNamespaceSlugAndSlug(@Param("namespaceSlug") String namespaceSlug, @Param("slug") String slug);
 }

@@ -1,28 +1,29 @@
 import { useTranslation } from 'react-i18next'
 import { Check, Copy, Settings, Download, Upload } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { copyToClipboard } from '@/shared/lib/clipboard'
+import { useMemo } from 'react'
+import { useCopyToClipboard } from '@/shared/lib/clipboard'
 
 function getAppBaseUrl(): string {
   if (typeof window === 'undefined') {
     return 'https://skill.xfyun.cn'
   }
   const runtimeConfig = (window as unknown as Record<string, unknown>).__SKILLHUB_RUNTIME_CONFIG__ as { appBaseUrl?: string } | undefined
-  if (runtimeConfig?.appBaseUrl) {
-    return runtimeConfig.appBaseUrl
+  const configuredUrl = runtimeConfig?.appBaseUrl
+  // Use configured URL only if it's set and not localhost
+  if (configuredUrl && !configuredUrl.includes('localhost')) {
+    return configuredUrl
   }
+  // Fallback to current page origin
   return `${window.location.protocol}//${window.location.host}`
 }
 
 function CopyButton({ text }: { text: string }) {
   const { t } = useTranslation()
-  const [copied, setCopied] = useState(false)
+  const [copied, copy] = useCopyToClipboard()
 
   const handleCopy = async () => {
     try {
-      await copyToClipboard(text)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
+      await copy(text)
     } catch (err) {
       console.error('Failed to copy:', err)
     }

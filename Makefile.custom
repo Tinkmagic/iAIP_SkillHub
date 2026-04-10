@@ -1,0 +1,12 @@
+# Custom targets for iAIP_SkillHub (二开扩展)
+# This file is included by Makefile and will NOT be overwritten by upstream sync.
+#
+# Usage:
+#   make sync-upstream          # merge latest upstream tag into local main
+#   make sync-upstream PUSH=1   # merge and push to origin
+#   make sync-upstream TAG=v1.2.3  # merge a specific tag instead of the latest
+
+.PHONY: sync-upstream
+
+sync-upstream: ## 从官方仓库同步最新 tag 到本地 main（PUSH=1 同时推送到 origin）
+	./scripts/sync-upstream.sh

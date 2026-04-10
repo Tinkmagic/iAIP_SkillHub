@@ -6,7 +6,6 @@ import { LandingQuickStartSection } from '@/shared/components/landing-quick-star
 import { SkillCard } from '@/features/skill/skill-card'
 import { SkeletonList } from '@/shared/components/skeleton-loader'
 import { useSearchSkills } from '@/shared/hooks/use-skill-queries'
-import { useSiteStats } from '@/shared/hooks/use-site-stats'
 import { useInView } from '@/shared/hooks/use-in-view'
 import { Button } from '@/shared/ui/button'
 
@@ -31,7 +30,7 @@ export function LandingPage() {
   })
 
   const handleSkillClick = (namespace: string, slug: string) => {
-    navigate({ to: `/space/${namespace}/${slug}` })
+    navigate({ to: `/space/${namespace}/${encodeURIComponent(slug)}` })
   }
 
   const heroView = useInView()
@@ -82,19 +81,10 @@ export function LandingPage() {
     },
   ]
 
-  const { data: siteStats } = useSiteStats()
-
-  const formatCount = (num: number): string => {
-    if (num >= 10000) return `${Math.floor(num / 1000)}K+`
-    if (num >= 1000) return `${Math.floor(num / 1000)}K+`
-    if (num > 0) return `${num}+`
-    return '0'
-  }
-
   const stats = [
-    { value: siteStats ? formatCount(siteStats.skillCount) : '...', label: t('landing.stats.skills', { defaultValue: 'Registry items' }) },
-    { value: siteStats ? formatCount(siteStats.totalDownloads) : '...', label: t('landing.stats.downloads', { defaultValue: 'Downloads' }) },
-    { value: siteStats ? formatCount(siteStats.namespaceCount) : '...', label: t('landing.stats.teams', { defaultValue: 'Teams' }) },
+    { value: '1000+', label: t('landing.stats.skills', { defaultValue: 'Registry items' }) },
+    { value: '50K+', label: t('landing.stats.downloads', { defaultValue: 'Downloads' }) },
+    { value: '200+', label: t('landing.stats.teams', { defaultValue: 'Teams' }) },
   ]
 
   return (

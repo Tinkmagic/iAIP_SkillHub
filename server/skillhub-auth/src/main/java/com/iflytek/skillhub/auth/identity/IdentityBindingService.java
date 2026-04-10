@@ -7,7 +7,6 @@ import com.iflytek.skillhub.auth.rbac.PlatformRoleDefaults;
 import com.iflytek.skillhub.auth.repository.IdentityBindingRepository;
 import com.iflytek.skillhub.auth.repository.UserRoleBindingRepository;
 import com.iflytek.skillhub.domain.namespace.GlobalNamespaceMembershipService;
-import com.iflytek.skillhub.domain.namespace.PersonalNamespaceService;
 import com.iflytek.skillhub.domain.user.UserAccount;
 import com.iflytek.skillhub.domain.user.UserAccountRepository;
 import com.iflytek.skillhub.domain.user.UserStatus;
@@ -28,18 +27,15 @@ public class IdentityBindingService {
     private final UserAccountRepository userRepo;
     private final UserRoleBindingRepository roleBindingRepo;
     private final GlobalNamespaceMembershipService globalNamespaceMembershipService;
-    private final PersonalNamespaceService personalNamespaceService;
 
     public IdentityBindingService(IdentityBindingRepository bindingRepo,
                                   UserAccountRepository userRepo,
                                   UserRoleBindingRepository roleBindingRepo,
-                                  GlobalNamespaceMembershipService globalNamespaceMembershipService,
-                                  PersonalNamespaceService personalNamespaceService) {
+                                  GlobalNamespaceMembershipService globalNamespaceMembershipService) {
         this.bindingRepo = bindingRepo;
         this.userRepo = userRepo;
         this.roleBindingRepo = roleBindingRepo;
         this.globalNamespaceMembershipService = globalNamespaceMembershipService;
-        this.personalNamespaceService = personalNamespaceService;
     }
 
     @Transactional
@@ -69,7 +65,6 @@ public class IdentityBindingService {
             user = userRepo.save(user);
             if (initialStatus == UserStatus.ACTIVE) {
                 globalNamespaceMembershipService.ensureMember(user.getId());
-                personalNamespaceService.ensurePersonalNamespace(user.getId(), claims.providerLogin());
             }
 
             binding = new IdentityBinding(user.getId(), claims.provider(), claims.subject(), claims.providerLogin());

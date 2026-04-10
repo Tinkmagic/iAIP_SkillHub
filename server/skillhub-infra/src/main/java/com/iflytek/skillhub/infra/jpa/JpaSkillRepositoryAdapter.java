@@ -96,14 +96,4 @@ public class JpaSkillRepositoryAdapter implements SkillRepository {
     public List<Skill> findByNamespaceSlugAndSlug(String namespaceSlug, String slug) {
         return delegate.findByNamespaceSlugAndSlug(namespaceSlug, slug);
     }
-
-    @Override
-    public long count() {
-        return jpaDelegate.count();
-    }
-
-    @Override
-    public long sumAllDownloadCounts() {
-        return delegate.sumAllDownloadCounts();
-    }
 }

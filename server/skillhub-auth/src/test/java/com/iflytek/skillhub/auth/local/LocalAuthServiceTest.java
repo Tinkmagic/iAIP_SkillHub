@@ -14,7 +14,6 @@ import com.iflytek.skillhub.auth.entity.Role;
 import com.iflytek.skillhub.auth.entity.UserRoleBinding;
 import com.iflytek.skillhub.auth.repository.UserRoleBindingRepository;
 import com.iflytek.skillhub.domain.namespace.GlobalNamespaceMembershipService;
-import com.iflytek.skillhub.domain.namespace.PersonalNamespaceService;
 import com.iflytek.skillhub.domain.user.UserAccount;
 import com.iflytek.skillhub.domain.user.UserAccountRepository;
 import com.iflytek.skillhub.domain.user.UserStatus;
@@ -50,9 +49,6 @@ class LocalAuthServiceTest {
     private GlobalNamespaceMembershipService globalNamespaceMembershipService;
 
     @Mock
-    private PersonalNamespaceService personalNamespaceService;
-
-    @Mock
     private PasswordEncoder passwordEncoder;
 
     private LocalAuthService service;
@@ -64,7 +60,6 @@ class LocalAuthServiceTest {
             userAccountRepository,
             userRoleBindingRepository,
             globalNamespaceMembershipService,
-            personalNamespaceService,
             new PasswordPolicyValidator(),
             passwordEncoder,
             CLOCK
